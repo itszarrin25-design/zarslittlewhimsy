@@ -375,3 +375,1722 @@ body.modal-open{overflow:hidden}.modal-backdrop{position:fixed!important;inset:0
  .home-product-grid .product-card-image,.shop-tools~.product-grid .product-card-image{aspect-ratio:1.1!important}
 }
 @media(max-width:520px){.mini-logo{width:48px!important;height:43px!important}.brand-copy strong{font-size:.98rem!important}.series-card-front-upload{min-height:125px}}
+
+/* === FIX 1 V3: glow + mist + soft sparkle scenery change START ===
+   No ripple. No falling objects. No slide-up reveal.
+   The old page softly floods with the destination palette, mist gathers,
+   small firework-like sparkles bloom, and the new page dissolves in. */
+
+.zlw-magic-scene{
+  --magic-a:#f2d3d3;
+  --magic-b:#dfe8d2;
+  --magic-c:#fff1dc;
+  --magic-spark:#f4c864;
+  position:fixed;
+  inset:0;
+  z-index:100000;
+  overflow:hidden;
+  visibility:hidden;
+  pointer-events:none;
+  isolation:isolate;
+}
+.zlw-magic-scene.is-covering,
+.zlw-magic-scene.is-revealing{
+  visibility:visible;
+  pointer-events:auto;
+}
+
+.zlw-magic-home{--magic-a:#f2d3d3;--magic-b:#dfe8d2;--magic-c:#fff1dc;--magic-spark:#efbf5d}
+.zlw-magic-shop{--magic-a:#dce8cb;--magic-b:#f1d8c7;--magic-c:#fff4df;--magic-spark:#e4bd63}
+.zlw-magic-custom{--magic-a:#ddd0ed;--magic-b:#f1d3df;--magic-c:#fff0e5;--magic-spark:#e4c3ff}
+.zlw-magic-about{--magic-a:#f2d5d6;--magic-b:#dfe8d2;--magic-c:#fff3df;--magic-spark:#efbf69}
+.zlw-magic-account{--magic-a:#e2ead4;--magic-b:#f0d9cc;--magic-c:#fff0dc;--magic-spark:#e6be70}
+.zlw-magic-basket{--magic-a:#f3d0d5;--magic-b:#eadfc2;--magic-c:#fff2df;--magic-spark:#efbd76}
+.zlw-magic-track{--magic-a:#dce8d2;--magic-b:#dce7e8;--magic-c:#fff2de;--magic-spark:#e8bf67}
+
+.zlw-magic-wash{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  opacity:0;
+  background:
+    radial-gradient(circle at 18% 24%,color-mix(in srgb,var(--magic-a) 88%,white),transparent 43%),
+    radial-gradient(circle at 80% 72%,color-mix(in srgb,var(--magic-b) 88%,white),transparent 46%),
+    radial-gradient(circle at 52% 50%,rgba(255,255,255,.88),transparent 58%),
+    linear-gradient(135deg,var(--magic-c),#fffaf2 48%,color-mix(in srgb,var(--magic-b) 58%,white));
+  will-change:opacity,filter;
+}
+.zlw-magic-scene.is-covering .zlw-magic-wash{
+  animation:zlwMagicFlood .64s cubic-bezier(.18,.7,.18,1) forwards;
+}
+.zlw-magic-scene.is-revealing .zlw-magic-wash{
+  opacity:1;
+  animation:zlwMagicDissolve .7s ease both;
+}
+
+.zlw-magic-glow{
+  position:absolute;
+  z-index:2;
+  border-radius:50%;
+  opacity:0;
+  filter:blur(38px);
+  mix-blend-mode:screen;
+  pointer-events:none;
+}
+.glow-left{
+  width:46vmax;
+  height:46vmax;
+  left:-15vmax;
+  top:8%;
+  background:color-mix(in srgb,var(--magic-a) 74%,transparent);
+}
+.glow-right{
+  width:48vmax;
+  height:48vmax;
+  right:-16vmax;
+  top:30%;
+  background:color-mix(in srgb,var(--magic-b) 76%,transparent);
+}
+.glow-center{
+  width:36vmax;
+  height:36vmax;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  background:rgba(255,248,211,.5);
+}
+.zlw-magic-scene.is-covering .glow-left{animation:zlwGlowLeft .7s ease both}
+.zlw-magic-scene.is-covering .glow-right{animation:zlwGlowRight .72s ease both}
+.zlw-magic-scene.is-covering .glow-center{animation:zlwGlowCenter .66s ease both}
+.zlw-magic-scene.is-revealing .zlw-magic-glow{animation:zlwGlowFade .58s ease both}
+
+.zlw-magic-mist{
+  position:absolute;
+  z-index:3;
+  width:58vmax;
+  height:24vmax;
+  border-radius:50%;
+  opacity:0;
+  filter:blur(30px);
+  pointer-events:none;
+}
+.mist-a{
+  left:-20vmax;
+  top:12%;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--magic-a) 54%,white),transparent);
+  transform:rotate(7deg);
+}
+.mist-b{
+  right:-18vmax;
+  bottom:10%;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--magic-b) 56%,white),transparent);
+  transform:rotate(-8deg);
+}
+.mist-c{
+  left:24%;
+  top:38%;
+  width:52vmax;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.66),transparent);
+  transform:rotate(2deg);
+}
+.zlw-magic-scene.is-covering .mist-a{animation:zlwMistAcrossA .72s ease both}
+.zlw-magic-scene.is-covering .mist-b{animation:zlwMistAcrossB .76s ease both}
+.zlw-magic-scene.is-covering .mist-c{animation:zlwMistAcrossC .68s ease .05s both}
+.zlw-magic-scene.is-revealing .zlw-magic-mist{animation:zlwMistFade .62s ease both}
+
+.zlw-magic-flash{
+  position:absolute;
+  z-index:4;
+  left:50%;
+  top:48%;
+  width:20vmax;
+  height:20vmax;
+  border-radius:50%;
+  opacity:0;
+  transform:translate(-50%,-50%) scale(.35);
+  background:radial-gradient(circle,rgba(255,255,255,.98) 0,rgba(255,249,211,.68) 26%,transparent 68%);
+  filter:blur(4px);
+  pointer-events:none;
+}
+.zlw-magic-scene.is-covering .zlw-magic-flash{
+  animation:zlwMagicFlash .56s ease .22s both;
+}
+.zlw-magic-scene.is-revealing .zlw-magic-flash{
+  animation:zlwFlashOut .42s ease both;
+}
+
+.zlw-magic-bursts,
+.zlw-magic-twinkles{
+  position:absolute;
+  inset:0;
+  z-index:5;
+  pointer-events:none;
+}
+.zlw-spark-burst{
+  position:absolute;
+  left:var(--burst-x);
+  top:var(--burst-y);
+  width:1px;
+  height:1px;
+  opacity:0;
+  transform:scale(var(--burst-scale));
+}
+.zlw-spark-burst i{
+  position:absolute;
+  left:0;
+  top:0;
+  width:4px;
+  height:16px;
+  margin:-8px 0 0 -2px;
+  border-radius:999px;
+  background:linear-gradient(to bottom,#fffdf1,var(--magic-spark),rgba(255,255,255,0));
+  box-shadow:0 0 8px color-mix(in srgb,var(--magic-spark) 82%,white);
+  transform-origin:50% 48px;
+  opacity:0;
+}
+.zlw-magic-scene.is-covering .zlw-spark-burst{
+  animation:zlwBurstAppear .52s ease var(--burst-delay) both;
+}
+.zlw-magic-scene.is-covering .zlw-spark-burst i{
+  animation:zlwSparkRay .54s cubic-bezier(.17,.7,.28,1) calc(var(--burst-delay) + var(--spark-delay)) both;
+}
+.zlw-magic-scene.is-revealing .zlw-spark-burst{
+  animation:zlwBurstReveal .5s ease var(--burst-delay) both;
+}
+.zlw-magic-scene.is-revealing .zlw-spark-burst i{
+  animation:zlwSparkReveal .46s ease calc(var(--burst-delay) + var(--spark-delay)) both;
+}
+
+.zlw-magic-twinkles span{
+  position:absolute;
+  left:var(--tw-x);
+  top:var(--tw-y);
+  width:8px;
+  height:8px;
+  opacity:0;
+  transform:rotate(45deg) scale(.4);
+  background:#fffdf1;
+  border-radius:2px;
+  box-shadow:
+    0 0 9px #fff8cb,
+    0 0 18px color-mix(in srgb,var(--magic-spark) 82%,transparent);
+}
+.zlw-magic-twinkles span::before,
+.zlw-magic-twinkles span::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  background:#fffdf1;
+  transform:translate(-50%,-50%);
+  border-radius:999px;
+}
+.zlw-magic-twinkles span::before{width:18px;height:2px}
+.zlw-magic-twinkles span::after{width:2px;height:18px}
+.zlw-magic-scene.is-covering .zlw-magic-twinkles span{
+  animation:zlwTwinkle .6s ease var(--tw-delay) both;
+}
+.zlw-magic-scene.is-revealing .zlw-magic-twinkles span{
+  animation:zlwTwinkleOut .46s ease var(--tw-delay) both;
+}
+
+@keyframes zlwMagicFlood{
+  0%{opacity:0;filter:saturate(.94) brightness(1)}
+  45%{opacity:.76}
+  100%{opacity:1;filter:saturate(1.02) brightness(1.02)}
+}
+@keyframes zlwMagicDissolve{
+  0%{opacity:1;filter:blur(0)}
+  35%{opacity:.88;filter:blur(1px)}
+  100%{opacity:0;filter:blur(7px)}
+}
+@keyframes zlwGlowLeft{
+  0%{opacity:0;transform:translateX(-12%) scale(.78)}
+  45%{opacity:.72}
+  100%{opacity:.56;transform:translateX(32%) scale(1.08)}
+}
+@keyframes zlwGlowRight{
+  0%{opacity:0;transform:translateX(12%) scale(.78)}
+  48%{opacity:.7}
+  100%{opacity:.54;transform:translateX(-30%) scale(1.08)}
+}
+@keyframes zlwGlowCenter{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}
+  55%{opacity:.8}
+  100%{opacity:.42;transform:translate(-50%,-50%) scale(1.35)}
+}
+@keyframes zlwGlowFade{
+  from{opacity:.44}
+  to{opacity:0}
+}
+@keyframes zlwMistAcrossA{
+  0%{opacity:0;transform:translateX(-20%) rotate(7deg)}
+  42%{opacity:.5}
+  100%{opacity:.34;transform:translateX(48%) rotate(7deg)}
+}
+@keyframes zlwMistAcrossB{
+  0%{opacity:0;transform:translateX(20%) rotate(-8deg)}
+  44%{opacity:.5}
+  100%{opacity:.34;transform:translateX(-45%) rotate(-8deg)}
+}
+@keyframes zlwMistAcrossC{
+  0%{opacity:0;transform:translateX(-8%) rotate(2deg) scale(.88)}
+  55%{opacity:.5}
+  100%{opacity:.25;transform:translateX(8%) rotate(2deg) scale(1.06)}
+}
+@keyframes zlwMistFade{
+  from{opacity:.34}
+  to{opacity:0}
+}
+@keyframes zlwMagicFlash{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.28)}
+  45%{opacity:.9}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}
+}
+@keyframes zlwFlashOut{
+  from{opacity:.28;transform:translate(-50%,-50%) scale(1)}
+  to{opacity:0;transform:translate(-50%,-50%) scale(1.45)}
+}
+@keyframes zlwBurstAppear{
+  0%{opacity:0}
+  12%{opacity:1}
+  72%{opacity:.92}
+  100%{opacity:0}
+}
+@keyframes zlwSparkRay{
+  0%{opacity:0;transform:rotate(var(--spark-angle)) translateY(-7px) scaleY(.45)}
+  18%{opacity:1}
+  100%{opacity:0;transform:rotate(var(--spark-angle)) translateY(-48px) scaleY(1.08)}
+}
+@keyframes zlwBurstReveal{
+  0%{opacity:.7}
+  100%{opacity:0}
+}
+@keyframes zlwSparkReveal{
+  from{opacity:.7;transform:rotate(var(--spark-angle)) translateY(-38px)}
+  to{opacity:0;transform:rotate(var(--spark-angle)) translateY(-62px)}
+}
+@keyframes zlwTwinkle{
+  0%{opacity:0;transform:rotate(45deg) scale(.35)}
+  45%{opacity:1;transform:rotate(45deg) scale(1.08)}
+  100%{opacity:.18;transform:rotate(45deg) scale(.72)}
+}
+@keyframes zlwTwinkleOut{
+  from{opacity:.55;transform:rotate(45deg) scale(.82)}
+  to{opacity:0;transform:rotate(45deg) scale(1.35)}
+}
+
+@media(max-width:760px){
+  .zlw-spark-burst:nth-child(n+4){display:none}
+  .zlw-magic-twinkles span:nth-child(n+7){display:none}
+  .zlw-magic-mist{filter:blur(24px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .zlw-magic-scene{display:none!important}
+}
+/* === FIX 1 V3: glow + mist + soft sparkle scenery change END === */
+
+/* === FIXES 2-13 FINAL REVIEW START === */
+
+/* [2] Product detail: slightly smaller main image and calmer title scale. */
+.compact-product-detail{
+  width:min(1240px,calc(100% - 64px))!important;
+  grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)!important;
+  gap:52px!important;
+}
+.compact-product-detail .product-gallery{
+  width:100%!important;
+  max-width:525px!important;
+  justify-self:center!important;
+}
+.compact-product-detail .product-info h1{
+  font-size:clamp(2.65rem,3.9vw,4.15rem)!important;
+  line-height:1!important;
+  margin:12px 0 18px!important;
+}
+
+/* [3] Product gallery: exactly 3 clear square thumbnails, arrows only when needed. */
+.gallery-thumb-rail{
+  width:min(100%,480px)!important;
+  justify-self:center!important;
+  grid-template-columns:42px minmax(0,1fr) 42px!important;
+  gap:10px!important;
+  margin-top:3px!important;
+}
+.gallery-thumb-rail.no-thumb-arrows{
+  grid-template-columns:minmax(0,1fr)!important;
+}
+.gallery-thumb-rail>.gallery-thumbs{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:10px!important;
+  overflow:hidden!important;
+  padding:2px!important;
+}
+.gallery-thumbs.compact-thumbs button{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:1!important;
+  border-radius:17px!important;
+  padding:4px!important;
+}
+.gallery-thumbs.compact-thumbs img{
+  border-radius:12px!important;
+}
+.thumb-arrow{
+  width:40px!important;
+  height:40px!important;
+}
+
+/* [4] + [13] Track Order: closer to hero, aligned scene, slightly larger right art. */
+.page-hero.compact + .track-order-scene{
+  padding-top:38px!important;
+}
+.track-order-scene{
+  grid-template-columns:minmax(0,1fr) minmax(390px,.94fr)!important;
+  gap:42px!important;
+  align-items:center!important;
+}
+.track-order-art img{
+  width:min(100%,575px)!important;
+}
+.track-caption{
+  margin-top:12px!important;
+  line-height:1.25!important;
+}
+
+/* [5] Finance: distinct breathing room before lower explanation/drilldown area. */
+.finance-metrics{
+  margin-bottom:24px!important;
+}
+
+/* [6] Sales & Reports: soft pastel color coding, still restrained. */
+.finance-metrics .finance-click-card{
+  border-width:1px!important;
+  box-shadow:0 8px 22px rgba(78,57,41,.045)!important;
+}
+.finance-metrics .finance-click-card:nth-child(1){
+  background:linear-gradient(145deg,#fffaf4,#e9f1dc)!important;
+  border-color:#cedbbd!important;
+}
+.finance-metrics .finance-click-card:nth-child(2){
+  background:linear-gradient(145deg,#fffaf4,#f7e4d8)!important;
+  border-color:#ead0c0!important;
+}
+.finance-metrics .finance-click-card:nth-child(3){
+  background:linear-gradient(145deg,#fffaf4,#faf0c9)!important;
+  border-color:#e8d99e!important;
+}
+.finance-metrics .finance-click-card:nth-child(4){
+  background:linear-gradient(145deg,#fffaf4,#f4dfe0)!important;
+  border-color:#e5c7c9!important;
+}
+.finance-metrics .finance-click-card:nth-child(5){
+  background:linear-gradient(145deg,#fffaf4,#e2ead7)!important;
+  border-color:#c9d7ba!important;
+}
+.finance-mini-stats>a:nth-child(1){background:linear-gradient(145deg,#fffaf4,#f3e5dc)!important}
+.finance-mini-stats>a:nth-child(2){background:linear-gradient(145deg,#fffaf4,#eef2df)!important}
+.finance-mini-stats>a:nth-child(3){background:linear-gradient(145deg,#fffaf4,#f8edcf)!important}
+.finance-mini-stats>a:nth-child(4){background:linear-gradient(145deg,#fffaf4,#eee5f2)!important}
+.finance-explainer p:nth-child(1){background:#f7e7e1!important}
+.finance-explainer p:nth-child(2){background:#edf2e3!important}
+.finance-explainer p:nth-child(3){background:#faf0d6!important}
+.finance-explainer p:nth-child(4){background:#eee8f2!important}
+
+/* [7] Dashboard cards: subtle color + one small matching accent each. */
+.dashboard-tiles .metric-card{
+  position:relative!important;
+  overflow:hidden!important;
+  padding-right:54px!important;
+}
+.dashboard-tile-sticker{
+  position:absolute!important;
+  right:17px!important;
+  top:15px!important;
+  font-size:23px!important;
+  opacity:.72!important;
+  filter:saturate(.72) drop-shadow(0 4px 7px rgba(83,61,44,.1))!important;
+  pointer-events:none!important;
+}
+.dashboard-attention-tile{
+  background:linear-gradient(145deg,#fffaf4,#f5e4d9)!important;
+  border-color:#e6ccb9!important;
+}
+.dashboard-bkash-tile{
+  background:linear-gradient(145deg,#fffaf4,#faf0ca)!important;
+  border-color:#eadca7!important;
+}
+.dashboard-custom-tile{
+  background:linear-gradient(145deg,#fffaf4,#ebe4f2)!important;
+  border-color:#d9cee6!important;
+}
+.dashboard-message-tile{
+  background:linear-gradient(145deg,#fffaf4,#f3dfe3)!important;
+  border-color:#e4c8cf!important;
+}
+
+/* [8] Home custom card: make the left block occupy its space more naturally. */
+.custom-home>div:first-child{
+  align-self:stretch!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  padding-block:20px!important;
+}
+.custom-home>div:first-child h2{
+  margin-bottom:24px!important;
+}
+.custom-home>div:first-child p{
+  margin-top:0!important;
+  margin-bottom:27px!important;
+  line-height:1.78!important;
+}
+.custom-home>div:first-child .button{
+  align-self:flex-start!important;
+}
+
+/* [9] Product cards: a little shorter vertically only. */
+.shop-tools~.product-grid .product-card-image,
+.home-product-grid .product-card-image{
+  aspect-ratio:1.18!important;
+}
+.shop-tools~.product-grid .product-card-body{
+  padding:12px 16px 14px!important;
+}
+.home-product-grid .product-card-body{
+  padding:12px 16px 14px!important;
+}
+.shop-tools~.product-grid .product-card-body h3,
+.home-product-grid .product-card-body h3{
+  margin-top:6px!important;
+  margin-bottom:6px!important;
+}
+
+/* [10] Home hero: slightly shorter; only the large headline gets smaller. */
+.hero{
+  min-height:605px!important;
+  padding-top:54px!important;
+  padding-bottom:54px!important;
+}
+.hero h1{
+  font-size:clamp(3.75rem,6.15vw,6.25rem)!important;
+  margin:18px 0 26px!important;
+}
+
+/* [11] Link-in-bio: spread ambient pieces through mid-left/mid-right too. */
+.link-bio-ambient span:nth-child(1){left:5%!important;top:15%!important}
+.link-bio-ambient span:nth-child(2){right:6%!important;top:13%!important}
+.link-bio-ambient span:nth-child(3){left:8%!important;top:39%!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(4){right:7%!important;top:40%!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(5){left:6%!important;top:auto!important;bottom:18%!important}
+.link-bio-ambient span:nth-child(6){right:8%!important;top:auto!important;bottom:17%!important}
+.link-bio-ambient span:nth-child(7){left:25%!important;top:8%!important}
+.link-bio-ambient span:nth-child(8){right:24%!important;top:auto!important;bottom:7%!important}
+.link-bio-ambient span:nth-child(9){left:23%!important;top:auto!important;bottom:8%!important}
+.link-bio-ambient span:nth-child(10){right:24%!important;top:6%!important}
+
+/* [12] Shop + Custom illustration stickers: 5 each, irregular rather than mirrored. */
+.soft-hero-decor:nth-of-type(5){
+  animation-delay:-8.8s!important;
+  color:#91a27c!important;
+}
+.shop-page-art .soft-hero-decor.s1{left:2%!important;top:13%!important}
+.shop-page-art .soft-hero-decor.s2{right:13%!important;top:4%!important}
+.shop-page-art .soft-hero-decor.s3{left:9%!important;bottom:8%!important}
+.shop-page-art .soft-hero-decor.s4{right:1%!important;bottom:29%!important}
+.shop-page-art .soft-hero-decor.s5{right:27%!important;bottom:2%!important}
+
+.custom-page-art .soft-hero-decor.d1{left:2%!important;top:19%!important}
+.custom-page-art .soft-hero-decor.d2{right:9%!important;top:5%!important}
+.custom-page-art .soft-hero-decor.d3{left:12%!important;bottom:7%!important}
+.custom-page-art .soft-hero-decor.d4{right:1%!important;bottom:31%!important}
+.custom-page-art .soft-hero-decor.d5{right:27%!important;bottom:2%!important}
+
+/* Responsive safeguards for these refinements. */
+@media(max-width:1000px){
+  .compact-product-detail{
+    width:min(100% - 32px,1240px)!important;
+    grid-template-columns:1fr!important;
+  }
+  .compact-product-detail .product-gallery{
+    max-width:560px!important;
+  }
+  .track-order-scene{
+    grid-template-columns:1fr!important;
+    gap:28px!important;
+  }
+  .track-order-art img{
+    width:min(100%,485px)!important;
+  }
+  .track-caption{
+    margin-top:10px!important;
+  }
+}
+
+@media(max-width:760px){
+  .hero{
+    min-height:0!important;
+    padding-top:42px!important;
+    padding-bottom:42px!important;
+  }
+  .hero h1{
+    font-size:clamp(3.15rem,13vw,4.8rem)!important;
+  }
+  .gallery-thumb-rail{
+    width:min(100%,390px)!important;
+    grid-template-columns:34px minmax(0,1fr) 34px!important;
+    gap:7px!important;
+  }
+  .gallery-thumb-rail.no-thumb-arrows{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .gallery-thumb-rail>.gallery-thumbs{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:7px!important;
+  }
+  .thumb-arrow{
+    width:32px!important;
+    height:32px!important;
+  }
+  .page-hero.compact + .track-order-scene{
+    padding-top:28px!important;
+  }
+  .custom-home>div:first-child{
+    padding-block:6px!important;
+  }
+  .soft-hero-decor:nth-of-type(5){
+    display:block!important;
+    font-size:20px!important;
+  }
+}
+
+/* === FIXES 2-13 FINAL REVIEW END === */
+
+/* === FINAL REVIEW CORRECTIONS + MOBILE PASS START === */
+
+/* Corrected #8 — homepage Custom Creations:
+   reduce the overall vertical bulk and make the left content occupy the card naturally. */
+.custom-home{
+  padding:28px 48px!important;
+  align-items:center!important;
+}
+.custom-home-copy{
+  align-self:stretch!important;
+  display:grid!important;
+  align-content:center!important;
+  gap:16px!important;
+  padding:30px 0!important;
+}
+.custom-home-copy .eyebrow{margin:0!important}
+.custom-home-copy h2{margin:0!important}
+.custom-home-copy p{
+  margin:2px 0 4px!important;
+  line-height:1.72!important;
+}
+.custom-home-copy .button{
+  justify-self:start!important;
+  margin-top:3px!important;
+}
+.custom-home-illustration img{
+  width:min(100%,480px)!important;
+}
+
+/* Corrected #10 — the complete homepage hero is now genuinely smaller,
+   not only a tiny font adjustment. */
+.hero{
+  min-height:540px!important;
+  padding:38px max(36px,6.2vw)!important;
+  grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)!important;
+  gap:38px!important;
+}
+.hero h1{
+  font-size:clamp(3.45rem,5.1vw,5.2rem)!important;
+  line-height:.98!important;
+  margin:14px 0 20px!important;
+}
+.hero-copy>p{
+  margin-top:0!important;
+}
+.hero-illustration img{
+  width:min(100%,600px)!important;
+}
+
+/* Corrected #11 — same 10 Link-in-Bio objects, redistributed.
+   More life beside the middle of the card without adding anything. */
+.link-bio-ambient span:nth-child(1){left:5%!important;top:13%!important;right:auto!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(2){right:6%!important;top:12%!important;left:auto!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(3){left:23%!important;top:36%!important;right:auto!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(4){right:23%!important;top:38%!important;left:auto!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(5){left:20%!important;top:61%!important;right:auto!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(6){right:20%!important;top:62%!important;left:auto!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(7){left:7%!important;top:auto!important;bottom:14%!important;right:auto!important}
+.link-bio-ambient span:nth-child(8){right:8%!important;top:auto!important;bottom:15%!important;left:auto!important}
+.link-bio-ambient span:nth-child(9){left:29%!important;top:7%!important;right:auto!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(10){right:29%!important;top:auto!important;bottom:6%!important;left:auto!important}
+
+/* Corrected #12 — force all five stickers to be visible and intentionally asymmetric. */
+.shop-page-art,
+.custom-page-art{
+  position:relative!important;
+}
+.shop-page-art .soft-hero-decor,
+.custom-page-art .soft-hero-decor{
+  display:block!important;
+  position:absolute!important;
+  z-index:4!important;
+  opacity:.8!important;
+  visibility:visible!important;
+  pointer-events:none!important;
+  font-family:system-ui,"Segoe UI Emoji",sans-serif!important;
+  font-size:clamp(22px,2vw,30px)!important;
+  filter:saturate(.72) brightness(1.04) drop-shadow(0 4px 7px rgba(80,58,42,.1))!important;
+}
+
+.shop-page-art .s1{left:2%!important;top:12%!important;right:auto!important;bottom:auto!important}
+.shop-page-art .s2{right:12%!important;top:3%!important;left:auto!important;bottom:auto!important}
+.shop-page-art .s3{left:10%!important;bottom:7%!important;right:auto!important;top:auto!important}
+.shop-page-art .s4{right:1%!important;bottom:30%!important;left:auto!important;top:auto!important}
+.shop-page-art .s5{right:28%!important;bottom:1%!important;left:auto!important;top:auto!important}
+
+.custom-page-art .d1{left:2%!important;top:20%!important;right:auto!important;bottom:auto!important}
+.custom-page-art .d2{right:9%!important;top:4%!important;left:auto!important;bottom:auto!important}
+.custom-page-art .d3{left:13%!important;bottom:6%!important;right:auto!important;top:auto!important}
+.custom-page-art .d4{right:1%!important;bottom:31%!important;left:auto!important;top:auto!important}
+.custom-page-art .d5{right:28%!important;bottom:1%!important;left:auto!important;top:auto!important}
+
+/* Track Order follow-up — larger art stays balanced and caption moves up. */
+.page-hero.compact + .track-order-scene{
+  padding-top:34px!important;
+}
+.track-order-scene{
+  grid-template-columns:minmax(0,1fr) minmax(400px,.95fr)!important;
+  gap:42px!important;
+  align-items:center!important;
+}
+.track-order-art img{
+  width:min(100%,590px)!important;
+}
+.track-caption{
+  margin-top:-24px!important;
+  position:relative!important;
+  z-index:2!important;
+  line-height:1.2!important;
+}
+
+/* Sales & Reports follow-up — mini cards slightly narrower, with more air between them. */
+.finance-mini-stats{
+  width:calc(100% - 36px)!important;
+  margin:16px auto 20px!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:24px!important;
+}
+
+/* Product dimensions in Workshop. */
+.product-dimensions-editor{
+  border:1px solid #dce2d1!important;
+  background:linear-gradient(135deg,#fffaf4,#f2f5e9)!important;
+  border-radius:20px!important;
+  padding:16px!important;
+  display:grid!important;
+  gap:13px!important;
+}
+.product-dimensions-editor h3{
+  margin:0 0 4px!important;
+  font-size:1.08rem!important;
+}
+.product-dimensions-editor p{
+  margin:0!important;
+  color:var(--muted)!important;
+  font-size:.86rem!important;
+}
+.dimension-input-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:10px!important;
+}
+.private-weight-field{
+  max-width:420px!important;
+  margin:0 0 18px!important;
+  padding:14px!important;
+  border:1px solid #e0d5c7!important;
+  border-radius:18px!important;
+  background:#fffaf4!important;
+}
+.private-weight-field label{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:7px!important;
+  font-weight:800!important;
+}
+.private-weight-field small{
+  color:var(--muted)!important;
+  font-weight:400!important;
+}
+
+/* Product detail gallery remains compact but thumbnails are usable. */
+.compact-product-detail{
+  width:min(1240px,calc(100% - 64px))!important;
+  grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)!important;
+  gap:52px!important;
+}
+.compact-product-detail .product-gallery{
+  width:100%!important;
+  max-width:525px!important;
+  justify-self:center!important;
+}
+.compact-product-detail .product-info h1{
+  font-size:clamp(2.65rem,3.9vw,4.15rem)!important;
+  line-height:1!important;
+  margin:12px 0 18px!important;
+}
+.gallery-thumb-rail{
+  width:min(100%,480px)!important;
+  justify-self:center!important;
+  grid-template-columns:42px minmax(0,1fr) 42px!important;
+  gap:10px!important;
+  margin-top:5px!important;
+}
+.gallery-thumb-rail.no-thumb-arrows{
+  grid-template-columns:minmax(0,1fr)!important;
+}
+.gallery-thumb-rail>.gallery-thumbs{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:10px!important;
+  overflow:hidden!important;
+  padding:2px!important;
+}
+.gallery-thumbs.compact-thumbs button{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:1!important;
+  border-radius:17px!important;
+  padding:4px!important;
+}
+.gallery-thumbs.compact-thumbs img{
+  border-radius:12px!important;
+}
+.thumb-arrow{
+  width:40px!important;
+  height:40px!important;
+}
+
+/* ---------- MOBILE / TABLET PASS ---------- */
+
+@media(max-width:1000px){
+  .hero{
+    min-height:0!important;
+    grid-template-columns:1fr!important;
+    padding:36px 28px!important;
+    gap:26px!important;
+  }
+  .hero h1{
+    font-size:clamp(3.15rem,8.2vw,4.65rem)!important;
+    margin:12px 0 18px!important;
+  }
+  .hero-illustration img{
+    width:min(100%,520px)!important;
+  }
+
+  .custom-home{
+    padding:28px 34px!important;
+  }
+  .custom-home-copy{
+    padding:18px 0!important;
+  }
+  .custom-home-illustration img{
+    width:min(100%,440px)!important;
+  }
+
+  .compact-product-detail{
+    width:min(100% - 32px,1240px)!important;
+    grid-template-columns:1fr!important;
+    gap:34px!important;
+  }
+  .compact-product-detail .product-gallery{
+    max-width:560px!important;
+  }
+
+  .track-order-scene{
+    grid-template-columns:1fr!important;
+    gap:24px!important;
+  }
+  .track-order-art{
+    order:-1!important;
+  }
+  .track-order-art img{
+    width:min(100%,500px)!important;
+  }
+  .track-caption{
+    margin-top:-19px!important;
+  }
+
+  .finance-mini-stats{
+    width:100%!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:16px!important;
+  }
+}
+
+@media(max-width:780px){
+  .custom-home{
+    grid-template-columns:1fr!important;
+    padding:26px!important;
+    gap:20px!important;
+  }
+  .custom-home-copy{
+    align-self:auto!important;
+    padding:4px 0 8px!important;
+    gap:13px!important;
+  }
+  .custom-home-copy p{
+    line-height:1.65!important;
+  }
+  .custom-home-illustration img{
+    width:min(100%,390px)!important;
+  }
+
+  .dimension-input-grid{
+    grid-template-columns:1fr 1fr!important;
+  }
+
+  .shop-page-art .soft-hero-decor,
+  .custom-page-art .soft-hero-decor{
+    font-size:20px!important;
+    opacity:.78!important;
+  }
+
+  .shop-page-art .s1{left:1%!important;top:15%!important}
+  .shop-page-art .s2{right:14%!important;top:2%!important}
+  .shop-page-art .s3{left:12%!important;bottom:7%!important}
+  .shop-page-art .s4{right:1%!important;bottom:28%!important}
+  .shop-page-art .s5{right:31%!important;bottom:0!important}
+
+  .custom-page-art .d1{left:1%!important;top:19%!important}
+  .custom-page-art .d2{right:10%!important;top:2%!important}
+  .custom-page-art .d3{left:14%!important;bottom:6%!important}
+  .custom-page-art .d4{right:1%!important;bottom:30%!important}
+  .custom-page-art .d5{right:31%!important;bottom:0!important}
+
+  .gallery-thumb-rail{
+    width:min(100%,400px)!important;
+    grid-template-columns:34px minmax(0,1fr) 34px!important;
+    gap:7px!important;
+  }
+  .gallery-thumb-rail.no-thumb-arrows{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .gallery-thumb-rail>.gallery-thumbs{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:7px!important;
+  }
+  .thumb-arrow{
+    width:32px!important;
+    height:32px!important;
+  }
+
+  .page-hero.compact + .track-order-scene{
+    padding-top:24px!important;
+  }
+
+  /* Keep all ten existing link decorations, but make their phone placement deliberate. */
+  .link-bio-ambient span{
+    font-size:18px!important;
+    opacity:.58!important;
+  }
+  .link-bio-ambient span:nth-child(1){left:2%!important;top:8%!important}
+  .link-bio-ambient span:nth-child(2){right:2%!important;top:9%!important}
+  .link-bio-ambient span:nth-child(3){left:2%!important;top:31%!important}
+  .link-bio-ambient span:nth-child(4){right:2%!important;top:34%!important}
+  .link-bio-ambient span:nth-child(5){left:1%!important;top:57%!important}
+  .link-bio-ambient span:nth-child(6){right:1%!important;top:59%!important}
+  .link-bio-ambient span:nth-child(7){left:4%!important;top:auto!important;bottom:7%!important}
+  .link-bio-ambient span:nth-child(8){right:4%!important;top:auto!important;bottom:8%!important}
+  .link-bio-ambient span:nth-child(9){left:22%!important;top:2%!important}
+  .link-bio-ambient span:nth-child(10){right:20%!important;top:auto!important;bottom:2%!important}
+}
+
+@media(max-width:620px){
+  .hero{
+    padding:30px 20px!important;
+    gap:20px!important;
+  }
+  .hero h1{
+    font-size:clamp(2.8rem,12.2vw,3.9rem)!important;
+    line-height:1!important;
+  }
+  .hero-illustration img{
+    width:min(100%,440px)!important;
+  }
+
+  .custom-home{
+    width:min(100% - 28px,1180px)!important;
+    padding:22px!important;
+  }
+  .custom-home-copy{
+    gap:11px!important;
+  }
+
+  .finance-mini-stats{
+    grid-template-columns:1fr!important;
+    gap:12px!important;
+  }
+
+  .dimension-input-grid{
+    grid-template-columns:1fr!important;
+  }
+  .private-weight-field{
+    max-width:none!important;
+  }
+
+  .track-order-art img{
+    width:min(100%,430px)!important;
+  }
+  .track-caption{
+    margin-top:-15px!important;
+    font-size:.94rem!important;
+  }
+}
+
+/* === FINAL REVIEW CORRECTIONS + MOBILE PASS END === */
+
+/* === STICKER PLACEMENT TWEAKS START === */
+
+/* Link-in-Bio balance:
+   LEFT = 4 colorful + 1 soft grey
+   RIGHT = 4 colorful + 1 soft grey */
+.link-bio-ambient span{position:absolute!important}
+.link-bio-ambient span:nth-child(1){left:6%!important;right:auto!important;top:12%!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(2){right:7%!important;left:auto!important;top:12%!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(3){left:20%!important;right:auto!important;top:34%!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(4){left:9%!important;right:auto!important;top:58%!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(5){left:30%!important;right:auto!important;top:8%!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(6){right:8%!important;left:auto!important;top:auto!important;bottom:15%!important}
+.link-bio-ambient span:nth-child(7){left:8%!important;right:auto!important;top:auto!important;bottom:15%!important}
+.link-bio-ambient span:nth-child(8){right:23%!important;left:auto!important;top:39%!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(9){right:20%!important;left:auto!important;top:61%!important;bottom:auto!important}
+.link-bio-ambient span:nth-child(10){right:28%!important;left:auto!important;top:auto!important;bottom:7%!important}
+.link-bio-ambient span:nth-child(7),
+.link-bio-ambient span:nth-child(8){
+  opacity:.58!important;
+  filter:grayscale(.24) saturate(.72)!important;
+}
+
+/* Shop + Custom illustration stickers */
+.shop-page-art,.custom-page-art{
+  position:relative!important;
+  overflow:visible!important;
+}
+.shop-page-art .soft-hero-decor,
+.custom-page-art .soft-hero-decor{
+  display:block!important;
+  position:absolute!important;
+  z-index:5!important;
+  visibility:visible!important;
+  opacity:.80!important;
+  pointer-events:none!important;
+  font-size:clamp(18px,1.55vw,24px)!important;
+  line-height:1!important;
+  filter:saturate(.76) brightness(1.04) drop-shadow(0 4px 7px rgba(80,58,42,.09))!important;
+}
+
+/* Shop: 5 stickers, all around the illustration, not on it */
+.shop-page-art .s1{left:-7%!important;top:21%!important;right:auto!important;bottom:auto!important}
+.shop-page-art .s2{right:5%!important;top:-4%!important;left:auto!important;bottom:auto!important}
+.shop-page-art .s3{left:2%!important;bottom:-4%!important;right:auto!important;top:auto!important}
+.shop-page-art .s4{right:-6%!important;top:47%!important;left:auto!important;bottom:auto!important}
+.shop-page-art .s5{right:18%!important;bottom:-6%!important;left:auto!important;top:auto!important}
+
+/* Custom: 5 stickers, all around the illustration, not on it */
+.custom-page-art .d1{left:-7%!important;top:22%!important;right:auto!important;bottom:auto!important}
+.custom-page-art .d2{right:5%!important;top:-4%!important;left:auto!important;bottom:auto!important}
+.custom-page-art .d3{left:3%!important;bottom:-4%!important;right:auto!important;top:auto!important}
+.custom-page-art .d4{right:-6%!important;top:48%!important;left:auto!important;bottom:auto!important}
+.custom-page-art .d5{right:18%!important;bottom:-6%!important;left:auto!important;top:auto!important}
+
+@media(max-width:900px){
+  .shop-page-art .soft-hero-decor,
+  .custom-page-art .soft-hero-decor{
+    font-size:16px!important;
+    opacity:.78!important;
+  }
+  .shop-page-art .s1{left:1%!important;top:18%!important}
+  .shop-page-art .s2{right:9%!important;top:0!important}
+  .shop-page-art .s3{left:10%!important;bottom:0!important}
+  .shop-page-art .s4{right:0!important;top:50%!important}
+  .shop-page-art .s5{right:27%!important;bottom:-1%!important}
+
+  .custom-page-art .d1{left:1%!important;top:19%!important}
+  .custom-page-art .d2{right:9%!important;top:0!important}
+  .custom-page-art .d3{left:10%!important;bottom:0!important}
+  .custom-page-art .d4{right:0!important;top:51%!important}
+  .custom-page-art .d5{right:27%!important;bottom:-1%!important}
+}
+
+@media(max-width:620px){
+  .shop-page-art .soft-hero-decor,
+  .custom-page-art .soft-hero-decor{
+    font-size:15px!important;
+  }
+}
+
+/* === STICKER PLACEMENT TWEAKS END === */
+
+/* === ZLW STICKER RING CORRECT FIX START === */
+
+/* The image now lives inside a smaller inner core.
+   The five stickers use the outer ring, so they cannot sit on the visible illustration. */
+.illustrated-page-hero{
+  overflow:visible!important;
+}
+
+.sticker-ring-art{
+  position:relative!important;
+  overflow:visible!important;
+  isolation:isolate!important;
+}
+
+.sticker-ring-art .hero-art-core{
+  position:relative!important;
+  z-index:1!important;
+  width:82%!important;
+  margin:0 auto!important;
+}
+
+.sticker-ring-art .hero-art-core img{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  height:auto!important;
+  margin:0!important;
+  transform:none!important;
+}
+
+.sticker-ring-art > span.shop-ring-sticker,
+.sticker-ring-art > span.custom-ring-sticker{
+  display:block!important;
+  position:absolute!important;
+  z-index:3!important;
+  visibility:visible!important;
+  opacity:.78!important;
+  pointer-events:none!important;
+  font-family:system-ui,"Segoe UI Emoji",sans-serif!important;
+  font-size:clamp(17px,1.45vw,22px)!important;
+  line-height:1!important;
+  transform:none!important;
+  filter:saturate(.74) brightness(1.04) drop-shadow(0 3px 6px rgba(80,58,42,.08))!important;
+}
+
+/* SHOP — exactly five, each in the empty ring around the image. */
+.shop-page-art > span.shop-ring-1{
+  left:1%!important; right:auto!important;
+  top:18%!important; bottom:auto!important;
+}
+.shop-page-art > span.shop-ring-2{
+  right:10%!important; left:auto!important;
+  top:-1%!important; bottom:auto!important;
+}
+.shop-page-art > span.shop-ring-3{
+  left:9%!important; right:auto!important;
+  top:auto!important; bottom:1%!important;
+}
+.shop-page-art > span.shop-ring-4{
+  right:0!important; left:auto!important;
+  top:46%!important; bottom:auto!important;
+}
+.shop-page-art > span.shop-ring-5{
+  right:8%!important; left:auto!important;
+  top:auto!important; bottom:9%!important;
+}
+
+/* CUSTOM — exactly five, each in the empty ring around the image.
+   No sparkle/star sticker: the fifth is a magic wand instead. */
+.custom-page-art > span.custom-ring-1{
+  left:1%!important; right:auto!important;
+  top:18%!important; bottom:auto!important;
+}
+.custom-page-art > span.custom-ring-2{
+  right:10%!important; left:auto!important;
+  top:-1%!important; bottom:auto!important;
+}
+.custom-page-art > span.custom-ring-3{
+  left:9%!important; right:auto!important;
+  top:auto!important; bottom:1%!important;
+}
+.custom-page-art > span.custom-ring-4{
+  right:0!important; left:auto!important;
+  top:46%!important; bottom:auto!important;
+}
+.custom-page-art > span.custom-ring-5{
+  right:8%!important; left:auto!important;
+  top:auto!important; bottom:9%!important;
+}
+
+/* LINK-IN-BIO
+   Exact requested balance:
+   LEFT  = 4 colorful + 1 soft grey
+   RIGHT = 4 colorful + 1 soft grey
+   Same ten objects, no additions. */
+.links-page-v2 .link-bio-ambient > span.bio-float{
+  position:absolute!important;
+}
+
+.links-page-v2 .link-bio-ambient > span.bio-float-1{
+  left:6%!important; right:auto!important;
+  top:12%!important; bottom:auto!important;
+}
+.links-page-v2 .link-bio-ambient > span.bio-float-3{
+  left:19%!important; right:auto!important;
+  top:36%!important; bottom:auto!important;
+}
+.links-page-v2 .link-bio-ambient > span.bio-float-4{
+  left:7%!important; right:auto!important;
+  top:59%!important; bottom:auto!important;
+}
+.links-page-v2 .link-bio-ambient > span.bio-float-5{
+  left:25%!important; right:auto!important;
+  top:auto!important; bottom:7%!important;
+}
+.links-page-v2 .link-bio-ambient > span.bio-float-7{
+  left:5%!important; right:auto!important;
+  top:79%!important; bottom:auto!important;
+}
+
+.links-page-v2 .link-bio-ambient > span.bio-float-2{
+  right:6%!important; left:auto!important;
+  top:12%!important; bottom:auto!important;
+}
+.links-page-v2 .link-bio-ambient > span.bio-float-6{
+  right:19%!important; left:auto!important;
+  top:37%!important; bottom:auto!important;
+}
+.links-page-v2 .link-bio-ambient > span.bio-float-8{
+  right:7%!important; left:auto!important;
+  top:59%!important; bottom:auto!important;
+}
+.links-page-v2 .link-bio-ambient > span.bio-float-10{
+  right:25%!important; left:auto!important;
+  top:auto!important; bottom:7%!important;
+}
+.links-page-v2 .link-bio-ambient > span.bio-float-9{
+  right:5%!important; left:auto!important;
+  top:79%!important; bottom:auto!important;
+}
+
+.links-page-v2 .link-bio-ambient > span.bio-float-soft{
+  opacity:.34!important;
+  filter:grayscale(.55) saturate(.34)!important;
+}
+
+/* Mobile/tablet — keep the sticker ring rather than letting stickers overlap the art. */
+@media(max-width:900px){
+  .sticker-ring-art .hero-art-core{
+    width:78%!important;
+  }
+
+  .sticker-ring-art > span.shop-ring-sticker,
+  .sticker-ring-art > span.custom-ring-sticker{
+    font-size:16px!important;
+  }
+
+  .shop-page-art > span.shop-ring-1,
+  .custom-page-art > span.custom-ring-1{
+    left:2%!important;
+  }
+
+  .shop-page-art > span.shop-ring-2,
+  .custom-page-art > span.custom-ring-2{
+    right:8%!important;
+  }
+
+  .shop-page-art > span.shop-ring-3,
+  .custom-page-art > span.custom-ring-3{
+    left:8%!important;
+  }
+
+  .shop-page-art > span.shop-ring-4,
+  .custom-page-art > span.custom-ring-4{
+    right:1%!important;
+  }
+
+  .shop-page-art > span.shop-ring-5,
+  .custom-page-art > span.custom-ring-5{
+    right:7%!important;
+    bottom:8%!important;
+  }
+}
+
+@media(max-width:620px){
+  .sticker-ring-art .hero-art-core{
+    width:76%!important;
+  }
+
+  .sticker-ring-art > span.shop-ring-sticker,
+  .sticker-ring-art > span.custom-ring-sticker{
+    font-size:15px!important;
+  }
+
+  .links-page-v2 .link-bio-ambient > span.bio-float{
+    font-size:17px!important;
+  }
+
+  .links-page-v2 .link-bio-ambient > span.bio-float-3{
+    left:4%!important; top:34%!important;
+  }
+  .links-page-v2 .link-bio-ambient > span.bio-float-6{
+    right:4%!important; top:35%!important;
+  }
+  .links-page-v2 .link-bio-ambient > span.bio-float-4{
+    left:3%!important; top:57%!important;
+  }
+  .links-page-v2 .link-bio-ambient > span.bio-float-8{
+    right:3%!important; top:58%!important;
+  }
+}
+
+/* === ZLW STICKER RING CORRECT FIX END === */
+
+/* === CUSTOM CANDLE STICKER FIX START === */
+.custom-page-art > .candle-sticker{
+  font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui,sans-serif!important;
+  font-variant-emoji:emoji!important;
+}
+/* === CUSTOM CANDLE STICKER FIX END === */
+
+/* === ZLW MOBILE PASS 1 START === */
+
+/* ---------------------------------------------------------
+   Mobile Fix #1 — Link-in-Bio card smaller so background shows
+   --------------------------------------------------------- */
+@media(max-width:760px){
+  .links-page-v2{
+    min-height:100dvh!important;
+    padding:28px 18px!important;
+    align-items:center!important;
+  }
+
+  .links-page-v2 .link-bio-card{
+    width:min(88vw,420px)!important;
+    padding:16px 15px 14px!important;
+    border-radius:25px!important;
+  }
+
+  .links-page-v2 .link-bio-logo{
+    width:62px!important;
+    height:62px!important;
+  }
+
+  .links-page-v2 .link-bio-brand .eyebrow{
+    margin-top:6px!important;
+    font-size:.66rem!important;
+    letter-spacing:.18em!important;
+  }
+
+  .links-page-v2 .link-bio-brand h1{
+    font-size:1.68rem!important;
+    margin:4px 0 1px!important;
+    line-height:1.05!important;
+  }
+
+  .links-page-v2 .link-bio-label{
+    margin-bottom:6px!important;
+    padding:3px 10px!important;
+    font-size:.87rem!important;
+  }
+
+  .links-page-v2 .link-bio-links{
+    gap:7px!important;
+  }
+
+  .links-page-v2 .link-bio-links>a,
+  .links-page-v2 .link-bio-disabled{
+    min-height:0!important;
+    padding:9px 10px!important;
+    border-radius:15px!important;
+    grid-template-columns:23px minmax(0,1fr) auto!important;
+    gap:7px!important;
+    font-size:.86rem!important;
+  }
+
+  .links-page-v2 .link-bio-links>a>span,
+  .links-page-v2 .link-bio-links span>span{
+    font-size:15px!important;
+  }
+
+  .links-page-v2 .link-bio-bottom{
+    margin-top:10px!important;
+    gap:7px!important;
+    font-size:.8rem!important;
+  }
+}
+
+/* ---------------------------------------------------------
+   Mobile Fix #2 — public navbar drawer must fill the viewport
+   --------------------------------------------------------- */
+@media(max-width:1000px){
+  /* backdrop-filter on an ancestor can trap fixed descendants
+     inside the header box in some mobile/device emulation cases. */
+  .site-header{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    background:rgba(255,249,239,.97)!important;
+  }
+
+  .mobile-nav-backdrop{
+    display:block!important;
+    position:fixed!important;
+    inset:0!important;
+    width:100vw!important;
+    height:100dvh!important;
+    min-height:100dvh!important;
+    z-index:300!important;
+    overflow:hidden!important;
+  }
+
+  .mobile-nav-drawer{
+    display:flex!important;
+    flex-direction:column!important;
+    position:fixed!important;
+    left:0!important;
+    top:0!important;
+    bottom:auto!important;
+    width:min(84vw,340px)!important;
+    height:100dvh!important;
+    max-height:100dvh!important;
+    padding:18px!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    z-index:301!important;
+  }
+
+  .mobile-nav-drawer nav{
+    display:grid!important;
+    flex:0 0 auto!important;
+    padding:13px 0!important;
+    gap:2px!important;
+  }
+
+  .mobile-nav-drawer nav>a,
+  .mobile-nav-drawer .mobile-care-link{
+    display:flex!important;
+    min-height:44px!important;
+    padding:10px 11px!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+
+  .mobile-owner-zone{
+    display:grid!important;
+  }
+
+  .mobile-drawer-footer{
+    margin-top:auto!important;
+  }
+}
+
+/* ---------------------------------------------------------
+   Mobile Fix #3 — much smaller Shop cards, still 2 per row
+   --------------------------------------------------------- */
+@media(max-width:760px){
+  .shop-tools~.product-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important;
+  }
+
+  .shop-tools~.product-grid .product-card{
+    border-radius:19px!important;
+  }
+
+  .shop-tools~.product-grid .product-card-image{
+    aspect-ratio:1.30!important;
+  }
+
+  .shop-tools~.product-grid .product-card-body{
+    padding:8px 9px 10px!important;
+  }
+
+  .shop-tools~.product-grid .product-card-body small{
+    font-size:.67rem!important;
+    letter-spacing:.07em!important;
+  }
+
+  .shop-tools~.product-grid .product-card-body h3{
+    font-size:.93rem!important;
+    line-height:1.08!important;
+    margin:4px 0 6px!important;
+  }
+
+  .shop-tools~.product-grid .product-card-body p{
+    font-size:.88rem!important;
+  }
+
+  .shop-tools~.product-grid .status-chip{
+    left:7px!important;
+    top:7px!important;
+    transform:none!important;
+    padding:5px 7px!important;
+    border-radius:11px!important;
+    max-width:calc(100% - 14px)!important;
+  }
+
+  .shop-tools~.product-grid .status-chip b{
+    font-size:.68rem!important;
+  }
+
+  .shop-tools~.product-grid .status-chip small{
+    font-size:.56rem!important;
+    margin-top:2px!important;
+  }
+}
+
+/* ---------------------------------------------------------
+   Mobile Fix #4 — compact Shop filter arrangement
+   Search full-width, Type + Availability side-by-side,
+   compact Sort below.
+   --------------------------------------------------------- */
+@media(max-width:760px){
+  .shop-tools{
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:10px!important;
+    margin-bottom:18px!important;
+  }
+
+  .shop-tools>label{
+    min-width:0!important;
+    gap:4px!important;
+    font-size:.75rem!important;
+  }
+
+  .shop-tools>label:nth-child(1){
+    grid-column:1/-1!important;
+  }
+
+  .shop-tools>label:nth-child(2){
+    grid-column:1!important;
+  }
+
+  .shop-tools>label:nth-child(3){
+    grid-column:2!important;
+  }
+
+  .shop-tools>label:nth-child(4){
+    grid-column:1!important;
+    width:100%!important;
+  }
+
+  .shop-tools input,
+  .shop-tools select{
+    min-height:42px!important;
+    padding:9px 11px!important;
+    border-radius:14px!important;
+    font-size:.82rem!important;
+  }
+}
+
+/* ---------------------------------------------------------
+   Mobile Fix #5 — Custom Request sections / headings / choices
+   --------------------------------------------------------- */
+@media(max-width:620px){
+  .custom-form{
+    gap:15px!important;
+  }
+
+  .custom-form section{
+    padding:16px!important;
+    border-radius:22px!important;
+  }
+
+  .custom-form section>h2{
+    font-size:1.55rem!important;
+    line-height:1.05!important;
+    margin-bottom:16px!important;
+  }
+
+  .custom-form .compact-choices{
+    gap:8px!important;
+  }
+
+  .custom-form .choice-card{
+    min-height:52px!important;
+    padding:10px 11px!important;
+    border-radius:16px!important;
+    gap:8px!important;
+    justify-content:center!important;
+    font-size:.9rem!important;
+  }
+
+  .custom-form .choice-card input{
+    width:16px!important;
+    height:16px!important;
+  }
+
+  .custom-form .form-grid{
+    gap:11px!important;
+  }
+
+  .custom-form label{
+    gap:5px!important;
+    font-size:.87rem!important;
+  }
+
+  .custom-form input,
+  .custom-form select,
+  .custom-form textarea{
+    padding:10px 11px!important;
+    border-radius:14px!important;
+    font-size:.88rem!important;
+  }
+
+  .custom-form textarea{
+    min-height:94px!important;
+  }
+}
+
+/* ---------------------------------------------------------
+   Mobile Fix #6 — Track Order spacing and art position
+   Desktop copy is changed by the installer.
+   --------------------------------------------------------- */
+@media(max-width:760px){
+  .page-hero.compact + .track-order-scene{
+    padding-top:0!important;
+    margin-top:-8px!important;
+  }
+
+  .page-hero.compact:has(+ .track-order-scene){
+    padding-bottom:14px!important;
+  }
+
+  .track-order-scene{
+    gap:13px!important;
+  }
+
+  .track-order-art{
+    margin-top:-16px!important;
+    margin-bottom:0!important;
+  }
+
+  .track-order-art img{
+    width:min(100%,405px)!important;
+  }
+
+  .track-caption{
+    margin-top:-17px!important;
+  }
+
+  .tracking-how{
+    margin-top:4px!important;
+  }
+}
+
+/* ---------------------------------------------------------
+   Mobile Fix #7 — hide redundant desktop journey flow on phone
+   --------------------------------------------------------- */
+@media(max-width:760px){
+  .tracking-journey{
+    display:none!important;
+  }
+}
+
+/* ---------------------------------------------------------
+   Mobile Fix #8 — homepage hero buttons side by side + smaller
+   --------------------------------------------------------- */
+@media(max-width:620px){
+  .hero .button-row{
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:8px!important;
+    width:100%!important;
+  }
+
+  .hero .button-row .button{
+    width:100%!important;
+    min-width:0!important;
+    padding:10px 7px!important;
+    font-size:.74rem!important;
+    line-height:1.15!important;
+    white-space:nowrap!important;
+  }
+}
+
+/* ---------------------------------------------------------
+   Mobile Fix #9 — compact Whimsy Card section and 6 small circles
+   in one line.
+   --------------------------------------------------------- */
+@media(max-width:620px){
+  .split-story>.storybook-card:first-child{
+    padding:20px!important;
+    border-radius:25px!important;
+  }
+
+  .split-story>.storybook-card:first-child h2{
+    font-size:2rem!important;
+    line-height:1.02!important;
+    margin-bottom:14px!important;
+  }
+
+  .split-story>.storybook-card:first-child p{
+    font-size:.9rem!important;
+    line-height:1.55!important;
+    margin-bottom:10px!important;
+  }
+
+  .split-story>.storybook-card:first-child .program-sticker-slots{
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    gap:5px!important;
+    max-width:none!important;
+    margin-top:14px!important;
+  }
+
+  .split-story>.storybook-card:first-child .program-sticker-slots span{
+    min-width:0!important;
+    width:100%!important;
+    aspect-ratio:1!important;
+    font-size:.72rem!important;
+    box-shadow:none!important;
+  }
+}
+
+/* ---------------------------------------------------------
+   Mobile Fix #10 — About tower closer to intro copy
+   --------------------------------------------------------- */
+@media(max-width:760px){
+  .about-page-hero{
+    padding-bottom:20px!important;
+  }
+
+  .about-page-hero + .about-story-layout{
+    padding-top:6px!important;
+  }
+
+  .about-story-layout .about-tower{
+    min-height:310px!important;
+    margin-top:-22px!important;
+    margin-bottom:-4px!important;
+  }
+
+  .about-story-layout .about-tower img{
+    max-height:330px!important;
+    max-width:82%!important;
+  }
+}
+
+/* very small phones */
+@media(max-width:360px){
+  .hero .button-row .button{
+    font-size:.68rem!important;
+    padding-inline:5px!important;
+  }
+
+  .shop-tools{
+    gap:8px!important;
+  }
+
+  .shop-tools input,
+  .shop-tools select{
+    font-size:.77rem!important;
+  }
+}
+
+/* === ZLW MOBILE PASS 1 END === */

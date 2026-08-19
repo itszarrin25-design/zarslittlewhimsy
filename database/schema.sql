@@ -81,6 +81,10 @@ create table public.products (
   image_urls text[] not null default '{}',
   colors text[] not null default '{}',
   weight_grams numeric(12,2) check(weight_grams is null or weight_grams >= 0),
+  dimension_length numeric(12,2) check(dimension_length is null or dimension_length > 0),
+  dimension_width numeric(12,2) check(dimension_width is null or dimension_width > 0),
+  dimension_height numeric(12,2) check(dimension_height is null or dimension_height > 0),
+  dimension_unit text check(dimension_unit is null or dimension_unit in ('cm','mm')),
   material_recipe jsonb not null default '{"small":0,"medium":0,"large":0}'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

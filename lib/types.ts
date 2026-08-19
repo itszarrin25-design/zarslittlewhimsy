@@ -2,12 +2,14 @@ export type ProductStatus = "available" | "preorder" | "soldout" | "archived" | 
 export type ProductReview = { id:string; name:string; rating:number; comment:string; date:string };
 export type ProductVariant = { id?:string; color:string; stock:number|null; images:string[]; mainImage?:string; active?:boolean };
 export type MaterialRecipe = { small:number; medium:number; large:number; useCustom?:boolean; customClayGrams?:number|null; customVarnishMl?:number|null };
+export type ProductDimensions = { length:number; width:number; height?:number; unit:"cm"|"mm" };
 export type Product = {
   id: string; slug: string; code: string; name: string; category: string; price: number;
   status: ProductStatus; description: string; image?: string; images?: string[]; colors?: string[]; selectedColor?: string; stock?: number;
   variants?: ProductVariant[];
   reviews?: ProductReview[];
   weightGrams?: number;
+  dimensions?: ProductDimensions;
   materialRecipe?: MaterialRecipe;
   costBreakdown?: { label: string; amount: number; kind?: "production" | "pricing_overhead" }[];
 };

@@ -7,12 +7,21 @@ function configured() { return !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!proce
 
 function mapVariant(v:any){return {id:v.id,color:v.color,stock:v.stock==null?null:Number(v.stock),images:v.image_urls||[],mainImage:v.main_image_url||v.image_urls?.[0]||undefined,active:v.active};}
 function productGeneralImages(p:any){return p.image_urls?.length?p.image_urls:(p.image_url?[p.image_url]:[]);}
+function mapDimensions(p:any){
+  if(p.dimension_length==null||p.dimension_width==null)return undefined;
+  return {
+    length:Number(p.dimension_length),
+    width:Number(p.dimension_width),
+    height:p.dimension_height==null?undefined:Number(p.dimension_height),
+    unit:p.dimension_unit==="mm"?"mm":"cm"
+  } as const;
+}
 
 export async function getPublicProducts(): Promise<Product[]> {
   if (!configured()) return demoProducts;
   const supabase = await createServerClient(); if (!supabase) return demoProducts;
   const [{ data: products }, { data: variants }] = await Promise.all([
-    supabase.from("products").select("id,slug,code,name,category,price,status,description,image_url,image_urls,colors,stock,weight_grams").in("status", ["available", "preorder", "soldout"]).order("created_at", { ascending: false }),
+    supabase.from("products").select("id,slug,code,name,category,price,status,description,image_url,image_urls,colors,stock,dimension_length,dimension_width,dimension_height,dimension_unit").in("status", ["available", "preorder", "soldout"]).order("created_at", { ascending: false }),
     supabase.from("product_variants").select("id,product_id,color,stock,image_urls,main_image_url,active,sort_order").eq("active",true).order("sort_order"),
   ]);
   return (products || []).map((p:any)=>{
@@ -20,7 +29,7 @@ export async function getPublicProducts(): Promise<Product[]> {
     const general=productGeneralImages(p); const lead=pv.find((v:any)=>v.stock!==0)||pv[0];
     const soldOutByInventory=pv.length?pv.every((v:any)=>v.stock!==null&&Number(v.stock)<=0):(p.stock!=null&&Number(p.stock)<=0);
     const status=soldOutByInventory&&(p.status==="available"||p.status==="preorder")?"soldout":p.status;
-    return {id:p.id,slug:p.slug,code:p.code,name:p.name,category:p.category,price:Number(p.price),status,description:p.description||"",image:lead?.mainImage||general[0]||p.image_url||undefined,images:general.length?general:undefined,colors:pv.length?pv.map((v:any)=>v.color):(p.colors||undefined),stock:p.stock??undefined,variants:pv.length?pv:undefined,weightGrams:p.weight_grams==null?undefined:Number(p.weight_grams)};
+    return {id:p.id,slug:p.slug,code:p.code,name:p.name,category:p.category,price:Number(p.price),status,description:p.description||"",image:lead?.mainImage||general[0]||p.image_url||undefined,images:general.length?general:undefined,colors:pv.length?pv.map((v:any)=>v.color):(p.colors||undefined),stock:p.stock??undefined,variants:pv.length?pv:undefined,dimensions:mapDimensions(p)};
   });
 }
 
@@ -34,14 +43,14 @@ export async function getPublicProduct(slug:string):Promise<Product|undefined>{
 export async function getAdminProducts():Promise<Product[]>{
   const admin=createAdminClient(); if(!admin)return demoProducts;
   const [{data:products},{data:costs},{data:variants}]=await Promise.all([
-    admin.from("products").select("id,slug,code,name,category,price,status,description,image_url,image_urls,colors,stock,weight_grams,material_recipe").order("created_at",{ascending:false}),
+    admin.from("products").select("id,slug,code,name,category,price,status,description,image_url,image_urls,colors,stock,weight_grams,dimension_length,dimension_width,dimension_height,dimension_unit,material_recipe").order("created_at",{ascending:false}),
     admin.from("product_cost_rows").select("product_id,label,amount,kind,sort_order").order("sort_order"),
     admin.from("product_variants").select("id,product_id,color,stock,image_urls,main_image_url,active,sort_order").order("sort_order"),
   ]);
   return (products||[]).map((p:any)=>{
     const pv=(variants||[]).filter((v:any)=>v.product_id===p.id&&v.active!==false).map(mapVariant); const general=productGeneralImages(p); const lead=pv.find((v:any)=>v.stock!==0)||pv[0];
     const stock=pv.length?(pv.some((v:any)=>v.stock===null)?undefined:pv.reduce((sum:number,v:any)=>sum+Number(v.stock||0),0)):(p.stock??undefined);
-    return {id:p.id,slug:p.slug,code:p.code,name:p.name,category:p.category,price:Number(p.price),status:p.status,description:p.description||"",image:lead?.mainImage||general[0]||p.image_url||undefined,images:general.length?general:undefined,colors:pv.length?pv.map((v:any)=>v.color):(p.colors||undefined),stock,variants:pv.length?pv:undefined,weightGrams:p.weight_grams==null?undefined:Number(p.weight_grams),materialRecipe:(p.material_recipe||undefined),costBreakdown:(costs||[]).filter((c:any)=>c.product_id===p.id).map((c:any)=>({label:c.label,amount:Number(c.amount),kind:c.kind}))};
+    return {id:p.id,slug:p.slug,code:p.code,name:p.name,category:p.category,price:Number(p.price),status:p.status,description:p.description||"",image:lead?.mainImage||general[0]||p.image_url||undefined,images:general.length?general:undefined,colors:pv.length?pv.map((v:any)=>v.color):(p.colors||undefined),stock,variants:pv.length?pv:undefined,weightGrams:p.weight_grams==null?undefined:Number(p.weight_grams),dimensions:mapDimensions(p),materialRecipe:(p.material_recipe||undefined),costBreakdown:(costs||[]).filter((c:any)=>c.product_id===p.id).map((c:any)=>({label:c.label,amount:Number(c.amount),kind:c.kind}))};
   });
 }
 

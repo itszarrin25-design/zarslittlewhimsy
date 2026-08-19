@@ -24,3 +24,15 @@ Thumbs.db
 whimsy-v2-*/
 Zars-Little-Whimsy-V2-*/
 _before_*/
+
+# Local patch files
+apply-*.ps1
+README-FIX*.txt
+README-FINAL-CORRECTIONS.txt
+README-MOBILE-PASS-1.txt
+README-STICKER*.txt
+README.txt
+fix1-transition.css
+mobile-pass-1.css
+sticker-hotfix.css
+payload/

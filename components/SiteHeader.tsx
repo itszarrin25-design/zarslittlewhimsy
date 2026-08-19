@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { useBasket } from "./basket/BasketProvider";
 import CareModal from "./CareModal";
 import AdminWorkshopLink from "./AdminWorkshopLink";
-import { createClient } from "@/lib/supabase/browser";
 
 function active(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -17,26 +16,8 @@ function active(pathname: string, href: string) {
 export default function SiteHeader() {
   const pathname = usePathname();
   const { count } = useBasket();
-  const [loggedIn, setLoggedIn] = useState(false);
   const [drawer,setDrawer]=useState(false);
 
-  useEffect(() => {
-    let mounted = true;
-    const supabase = createClient();
-    const refresh = async () => {
-      if (!supabase) {
-        const raw = localStorage.getItem("zlw-demo-logged-in");
-        if (mounted) setLoggedIn(raw === null ? true : raw === "true");
-        return;
-      }
-      const { data } = await supabase.auth.getSession();
-      if (mounted) setLoggedIn(!!data.session);
-    };
-    void refresh();
-    window.addEventListener("zlw-auth-change", refresh);
-    const auth = supabase?.auth.onAuthStateChange((_event, session) => { if (mounted) setLoggedIn(!!session); });
-    return () => { mounted = false; window.removeEventListener("zlw-auth-change", refresh); auth?.data.subscription.unsubscribe(); };
-  }, []);
   useEffect(()=>{setDrawer(false)},[pathname]);
   useEffect(()=>{document.body.classList.toggle("mobile-nav-open",drawer);return()=>document.body.classList.remove("mobile-nav-open")},[drawer]);
 
@@ -54,7 +35,7 @@ export default function SiteHeader() {
       <Link href="/custom" className={active(pathname,"/custom")?"nav-link active":"nav-link"}>Custom Creations</Link>
       <CareModal buttonClass={pathname==="/care"?"nav-link active":"nav-link"}/>
       <Link href="/about" className={active(pathname,"/about")?"nav-link active":"nav-link"}>About</Link>
-      {!loggedIn && <Link href="/track" className={active(pathname,"/track")?"nav-link active":"nav-link"}>Track Order</Link>}
+      <Link href="/track" className={active(pathname,"/track")?"nav-link active":"nav-link"}>Track Order</Link>
       <Link href="/account" className={active(pathname,"/account")?"nav-link active":"nav-link"}>My Account</Link>
       <Link href="/basket" className={active(pathname,"/basket")||active(pathname,"/checkout")?"nav-link basket-link active":"nav-link basket-link"}>My Basket <span className="basket-count">{count}</span></Link>
       <AdminWorkshopLink/>
@@ -69,7 +50,7 @@ export default function SiteHeader() {
         <Link onClick={close} href="/custom" className={active(pathname,"/custom")?"active":""}>Custom Creations <span>☾</span></Link>
         <CareModal buttonClass="mobile-care-link" onOpen={close}/>
         <Link onClick={close} href="/about" className={active(pathname,"/about")?"active":""}>About <span>❧</span></Link>
-        {!loggedIn&&<Link onClick={close} href="/track" className={active(pathname,"/track")?"active":""}>Track Order <span>⌁</span></Link>}
+        <Link onClick={close} href="/track" className={active(pathname,"/track")?"active":""}>Track Order <span>⌁</span></Link>
         <Link onClick={close} href="/account" className={active(pathname,"/account")?"active":""}>My Account <span>⌂</span></Link>
         <Link onClick={close} href="/basket" className={active(pathname,"/basket")?"active":""}>My Basket <span className="drawer-basket-count">{count}</span></Link>
       </nav>
