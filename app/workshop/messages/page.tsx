@@ -1,0 +1,2 @@
+import WorkshopMessageInboxClient from "@/components/workshop/WorkshopMessageInboxClient";import {getAdminCustomRequests} from "@/lib/server/live-data";
+export default async function Messages(){const reqs=await getAdminCustomRequests();return <><div className="workshop-page-head"><span className="eyebrow">Conversations</span><h1>Messages</h1><p>Each custom request keeps its own conversation. Opening a thread here marks its incoming messages as read.</p></div><WorkshopMessageInboxClient requests={reqs}/></>}

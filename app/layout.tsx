@@ -1,0 +1,3 @@
+import type {Metadata} from "next";import "./globals.css";import {BasketProvider} from "@/components/basket/BasketProvider";import WhimsyAmbient from "@/components/WhimsyAmbient";import PageTransition from "@/components/PageTransition";import GlobalPublicHeader from "@/components/GlobalPublicHeader";
+export const metadata:Metadata={title:"Zar’s Little Whimsy",description:"Tiny handmade things, made with a little whimsy."};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body><BasketProvider><WhimsyAmbient/><PageTransition/><GlobalPublicHeader/>{children}</BasketProvider></body></html>}

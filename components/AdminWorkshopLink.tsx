@@ -1,0 +1,3 @@
+"use client";
+import Link from "next/link";import {useEffect,useState} from "react";import {createClient} from "@/lib/supabase/browser";
+export default function AdminWorkshopLink(){const [show,setShow]=useState(!process.env.NEXT_PUBLIC_SUPABASE_URL);useEffect(()=>{const s=createClient();if(!s)return;void(async()=>{const {data}=await s.auth.getUser();if(!data.user)return;const {data:p}=await s.from("profiles").select("role").eq("id",data.user.id).maybeSingle();setShow(p?.role==="admin")})()},[]);return show?<Link className="workshop-shortcut" href="/workshop">Workshop <span>✦</span></Link>:null}

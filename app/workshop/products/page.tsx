@@ -1,0 +1,4 @@
+import ProductTableClient from "@/components/workshop/ProductTableClient";
+import Link from "next/link";
+import { getAdminPackagingSupplies, getAdminProducts } from "@/lib/server/live-data";
+export default async function Products(){const [products,supplies]=await Promise.all([getAdminProducts(),getAdminPackagingSupplies()]);return <><div className="workshop-page-head"><span className="eyebrow">Private product management</span><h1>Products</h1><p>Change a product’s status here. Archiving hides it from customers without deleting its photos, costs, sales history, or product record.</p></div><div className="work-actions"><Link href="/workshop/products/new" className="button primary">+ Add Product</Link><Link href="/workshop/archive" className="button secondary">Open Product Archive</Link></div><ProductTableClient initial={products.filter(p=>p.status!=="archived")} supplies={supplies}/></>}

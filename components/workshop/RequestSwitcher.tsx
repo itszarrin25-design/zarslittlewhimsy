@@ -1,0 +1,2 @@
+"use client";import {useRouter} from "next/navigation";import type {CustomRequest} from "@/lib/types";
+export default function RequestSwitcher({requests,current}:{requests:CustomRequest[];current:string}){const router=useRouter();return <label className="request-switcher"><span>Switch request</span><select value={current} onChange={e=>router.push(`/workshop/custom-requests/${e.target.value}`)}>{requests.map(r=><option key={r.id} value={r.id}>{r.id} · {r.customerName} · {r.productType}</option>)}</select></label>}

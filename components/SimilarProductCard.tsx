@@ -1,0 +1,2 @@
+import Link from "next/link";import Image from "next/image";import type {Product} from "@/lib/types";import {money} from "@/lib/format";
+export default function SimilarProductCard({product}:{product:Product}){return <Link className="similar-mini-card" href={`/shop/${product.slug}`}><span className="similar-thumb"><Image src={product.image||"/products/mushroom.svg"} alt={product.name} width={105} height={105}/></span><span className="similar-copy"><small>{product.code}</small><b>{product.name}</b><span>{money(product.price)}</span></span></Link>}

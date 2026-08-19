@@ -1,0 +1,2 @@
+import CustomerSearch from "@/components/workshop/CustomerSearch";import {getAdminCustomers,getAdminOrders} from "@/lib/server/live-data";
+export default async function Customers(){const [customers,orders]=await Promise.all([getAdminCustomers(),getAdminOrders()]);return <><div className="workshop-page-head"><span className="eyebrow">People & card history</span><h1>Customers</h1><p>Search by name, phone, Whimsy Card ID, order number, email or Instagram username.</p></div><CustomerSearch customers={customers} orders={orders}/></>}

@@ -1,0 +1,8 @@
+"use client";
+import {createContext,useContext,useEffect,useMemo,useState} from "react";import type {Product} from "@/lib/types";
+type Item={product:Product;qty:number};type Ctx={items:Item[];count:number;add:(p:Product,qty?:number)=>void;remove:(id:string)=>void;setQty:(id:string,qty:number)=>void;clear:()=>void};
+const BasketContext=createContext<Ctx|null>(null);const key=(p:Product)=>`${p.id}::${p.selectedColor||""}`;
+function maxFor(p:Product){const v=p.variants?.find(x=>x.color===p.selectedColor);if(v)return v.stock==null?99:v.stock;return p.stock==null?99:p.stock}
+export function BasketProvider({children}:{children:React.ReactNode}){const [items,setItems]=useState<Item[]>([]);useEffect(()=>{try{const raw=localStorage.getItem("zlw-basket");if(raw)setItems(JSON.parse(raw))}catch{}},[]);useEffect(()=>{try{localStorage.setItem("zlw-basket",JSON.stringify(items))}catch{}},[items]);const value=useMemo<Ctx>(()=>({items,count:items.reduce((a,b)=>a+b.qty,0),add:(p,q=1)=>setItems(s=>{const k=key(p),max=maxFor(p);const f=s.find(x=>key(x.product)===k);return f?s.map(x=>key(x.product)===k?{...x,product:p,qty:Math.min(max,x.qty+q)}:x):max>0?[...s,{product:p,qty:Math.min(max,q)}]:s}),remove:id=>setItems(s=>s.filter(x=>key(x.product)!==id)),setQty:(id,q)=>setItems(s=>q<1?s.filter(x=>key(x.product)!==id):s.map(x=>key(x.product)===id?{...x,qty:Math.min(maxFor(x.product),q)}:x)),clear:()=>setItems([])}),[items]);return <BasketContext.Provider value={value}>{children}</BasketContext.Provider>}
+export function useBasket(){const c=useContext(BasketContext);if(!c)throw new Error("useBasket must be inside BasketProvider");return c}
+export function basketItemKey(product:Product){return key(product)}
